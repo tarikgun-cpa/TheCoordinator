@@ -776,6 +776,7 @@ body {
     body.printing-green #greenTitle { font-size: 17pt !important; margin-bottom: 3px !important; }
     body.printing-green #greenSubtitle { font-size: 8.5pt !important; color: #d1fae5 !important; margin-bottom: 14px !important; }
     body.printing-green #totalCO2Value,
+    body.printing-green #totalTonKmValue,
     body.printing-green #treesToPlant,
     body.printing-green #totalGreenKmValue {
         font-size: 21pt !important;
@@ -1057,6 +1058,65 @@ body {
     gap: 5px;
     background: #ffffff;
 }
+/* === DENETİM (AUDIT-GRADE) YEŞİL RAPOR EK BİLEŞENLERİ === */
+.audit-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.audit-mini-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #059669;
+    border-radius: 10px;
+    padding: 13px 15px;
+}
+.audit-mini-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.3px; }
+.audit-mini-val { font-size: 19px; font-weight: 800; color: #0f172a; margin: 4px 0 2px 0; }
+.audit-mini-sub { font-size: 10px; color: #475569; line-height: 1.3; }
+
+.reg-matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 10px;
+}
+.reg-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+@media (max-width: 900px) {
+    .audit-strip-4, .reg-matrix-grid { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+    body.printing-green .audit-strip-4 {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 12px !important;
+        page-break-inside: avoid !important;
+    }
+    body.printing-green .audit-mini-card {
+        padding: 8px 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-top: 3px solid #059669 !important;
+    }
+    body.printing-green .audit-mini-val { font-size: 12pt !important; }
+    body.printing-green .reg-matrix-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+    }
+    body.printing-green .reg-box {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #1e293b !important;
+        padding: 8px 10px !important;
+    }
+}
     </style>
 </head>
 <body>
@@ -1289,7 +1349,7 @@ body {
             </div>
         </div>
 
-        <!-- YEŞİL LOJİSTİK & SÜRDÜRÜLEBİLİRLİK RAPORU MODALI (CPA CARBON ENTEGRASYONU) -->
+        <!-- YEŞİL LOJİSTİK & SÜRDÜRÜLEBİLİRLİK RAPORU MODALI (ISO 14083 / GLEC v3.2 / AB & ABD UYUMLU) -->
         <div id="greenReportModal" class="modal-overlay">
             <div class="report-content">
                 <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
@@ -1301,92 +1361,133 @@ body {
                             <option value="2026">2026</option>
                             <option value="2025">2025</option>
                         </select>
+                        <span id="auditDataQualityPill" style="background:#f0fdf4; border:1px solid #86efac; color:#065f46; padding:5px 10px; border-radius:99px; font-size:10.5px; font-weight:700;">Veri Kalitesi: Kontrol Ediliyor...</span>
                     </div>
                     <div style="display:flex; gap:8px;">
                         <button class="btn-action" style="background:#0f172a; color:white;" onclick="toggleGreenLanguage()">
-                            <i class="fa-solid fa-globe"></i> <span id="langBtnText">🇬🇧 English Report</span>
+                            <i class="fa-solid fa-globe"></i> <span id="langBtnText">🇬🇧 English Audit Report</span>
                         </button>
-                        <button class="btn-action btn-save" onclick="printModalReport('green')">🖨️ Yazdır / PDF</button>
+                        <button class="btn-action btn-save" onclick="printModalReport('green')">🖨️ Resmi PDF / Yazdır</button>
                         <button class="btn-action btn-del" onclick="closeModal('greenReportModal')">Kapat</button>
                     </div>
                 </div>
 
                 <!-- HERO BANNER -->
                 <div class="green-hero">
-                    <div class="green-hero-bg-icon"><i class="fa-solid fa-tree"></i></div>
-                    <div style="display:flex; align-items:center; gap:15px; border-bottom:1px solid rgba(255,255,255,0.25); padding-bottom:14px; margin-bottom:18px; position:relative; z-index:2;">
-                        <img id="greenReportLogo" src="" style="height:48px; width:auto; background:white; border-radius:6px; padding:4px; display:none;">
-                        <div>
-                            <div id="greenReportCompany" style="font-size:20px; font-weight:800; letter-spacing:-0.5px;">Coordinator</div>
-                            <div id="greenHeaderSub" style="font-size:10px; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">Çevresel Etki & Karbon Emisyon Raporu</div>
+                    <div class="green-hero-bg-icon"><i class="fa-solid fa-leaf"></i></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.25); padding-bottom:14px; margin-bottom:18px; position:relative; z-index:2; flex-wrap:wrap; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:15px;">
+                            <img id="greenReportLogo" src="" style="height:48px; width:auto; background:white; border-radius:6px; padding:4px; display:none;">
+                            <div>
+                                <div id="greenReportCompany" style="font-size:20px; font-weight:800; letter-spacing:-0.5px;">THE COORDINATOR</div>
+                                <div id="greenHeaderSub" style="font-size:10px; text-transform:uppercase; letter-spacing:0.8px; opacity:0.9;">EN ISO 14083:2023 & GHG PROTOCOL KAPSAM 3 (KATEGORİ 4) LOJİSTİK EMİSYON ENVANTERİ</div>
+                            </div>
+                        </div>
+                        <div style="text-align:right; font-size:10.5px; opacity:0.9;">
+                            <div id="greenPrintDateBadge" style="font-weight:700;">Rapor Tarihi: -</div>
+                            <div id="greenBoundaryBadge">Sistem Sınırı: WTW (TTW + WTT + Liman HOC)</div>
                         </div>
                     </div>
                     <div style="position:relative; z-index:2;">
-                        <h2 id="greenTitle" style="margin:0 0 6px 0; font-size:24px; font-weight:800;">Yeşil Lojistik & Sürdürülebilirlik Raporu</h2>
-                        <p id="greenSubtitle" style="margin:0 0 20px 0; font-size:12px; opacity:0.9;">ISO 14083 & GLEC Çerçevesi Uyumlu Karbon Emisyon Analizi (Kapsam 3)</p>
+                        <h2 id="greenTitle" style="margin:0 0 5px 0; font-size:23px; font-weight:800;">Yeşil Lojistik & Sürdürülebilirlik Denetim Raporu</h2>
+                        <p id="greenSubtitle" style="margin:0 0 18px 0; font-size:11.5px; opacity:0.92;">EN ISO 14083:2023, GLEC Framework v3.2, AB CountEmissionsEU (Reg. 2026/1030) ve US EPA SmartWay Uyumlu WTW Analizi</p>
                         
-                        <div style="display:flex; gap:35px; flex-wrap:wrap; align-items:center;">
+                        <div style="display:flex; gap:32px; flex-wrap:wrap; align-items:center;">
                             <div>
-                                <div id="lblTotalCO2" style="font-size:11px; font-weight:700; text-transform:uppercase; opacity:0.85;">TOPLAM KARBON AYAK İZİ</div>
-                                <div id="totalCO2Value" style="font-size:40px; font-weight:800; line-height:1.1;">0,00</div>
-                                <div style="font-size:12px; font-weight:700; opacity:0.9;">Ton CO2e</div>
+                                <div id="lblTotalCO2" style="font-size:10.5px; font-weight:700; text-transform:uppercase; opacity:0.85;">KAPSAM 3 KAT. 4 KARBON AYAK İZİ (WTW)</div>
+                                <div id="totalCO2Value" style="font-size:38px; font-weight:800; line-height:1.1;">0,00</div>
+                                <div id="lblTotalCO2Unit" style="font-size:11.5px; font-weight:700; opacity:0.9;">Ton CO2e (GWP100)</div>
                             </div>
-                            <div style="width:1px; height:55px; background:rgba(255,255,255,0.3);"></div>
+                            <div style="width:1px; height:52px; background:rgba(255,255,255,0.3);"></div>
                             <div>
-                                <div id="lblTrees" style="font-size:11px; font-weight:700; text-transform:uppercase; opacity:0.85;">TELAFİ İÇİN GEREKEN</div>
-                                <div id="treesToPlant" style="font-size:40px; font-weight:800; line-height:1.1;">0</div>
-                                <div id="lblTreeUnit" style="font-size:12px; font-weight:700; opacity:0.9;">Yetişkin Ağaç 🌳</div>
+                                <div id="lblTotalWorkHero" style="font-size:10.5px; font-weight:700; text-transform:uppercase; opacity:0.85;">TOPLAM TAŞIMA İŞİ</div>
+                                <div id="totalTonKmValue" style="font-size:38px; font-weight:800; line-height:1.1;">0</div>
+                                <div style="font-size:11.5px; font-weight:700; opacity:0.9;">Ton-Kilometre (tkm)</div>
                             </div>
-                            <div style="width:1px; height:55px; background:rgba(255,255,255,0.3);"></div>
+                            <div style="width:1px; height:52px; background:rgba(255,255,255,0.3);"></div>
                             <div>
-                                <div id="lblTotalDistHero" style="font-size:11px; font-weight:700; text-transform:uppercase; opacity:0.85;">KAPSAMA DAHİL MESAFE</div>
-                                <div id="totalGreenKmValue" style="font-size:40px; font-weight:800; line-height:1.1;">0</div>
-                                <div style="font-size:12px; font-weight:700; opacity:0.9;">Kilometre (Km)</div>
+                                <div id="lblTotalDistHero" style="font-size:10.5px; font-weight:700; text-transform:uppercase; opacity:0.85;">KAPSAMA DAHİL MESAFE</div>
+                                <div id="totalGreenKmValue" style="font-size:38px; font-weight:800; line-height:1.1;">0</div>
+                                <div style="font-size:11.5px; font-weight:700; opacity:0.9;">Kilometre (SFD / GCD)</div>
+                            </div>
+                            <div style="width:1px; height:52px; background:rgba(255,255,255,0.3);"></div>
+                            <div>
+                                <div id="lblTrees" style="font-size:10.5px; font-weight:700; text-transform:uppercase; opacity:0.85;">DOĞAL TUTUM EŞDEĞERİ (GÖSTERGE)</div>
+                                <div id="treesToPlant" style="font-size:38px; font-weight:800; line-height:1.1;">0</div>
+                                <div id="lblTreeUnit" style="font-size:11px; font-weight:700; opacity:0.9;">Ağaç-Yıl (~22 kg/yıl · Offset Değildir)</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- EMEA & AMER KARTLARI -->
+                <!-- ISO 14083 ZORUNLU WTW (TTW + WTT + HOC) VE KAPSAM 3 KAT. 9 DENETİM ŞERİDİ -->
+                <div class="audit-strip-4">
+                    <div class="audit-mini-card">
+                        <div class="audit-mini-lbl" id="lblAuditTTW">1. Doğrudan Operasyon (TTW)</div>
+                        <div class="audit-mini-val" id="valAuditTTW">0,00 t</div>
+                        <div class="audit-mini-sub" id="subAuditTTW">Tank-to-Wheel (Araç yakıt yanması CO2e)</div>
+                    </div>
+                    <div class="audit-mini-card" style="border-top-color:#0284c7;">
+                        <div class="audit-mini-lbl" id="lblAuditWTT">2. Enerji Tedariki (WTT)</div>
+                        <div class="audit-mini-val" id="valAuditWTT">0,00 t</div>
+                        <div class="audit-mini-sub" id="subAuditWTT">Well-to-Tank (Yakıt üretim & rafineri CO2e)</div>
+                    </div>
+                    <div class="audit-mini-card" style="border-top-color:#7c3aed;">
+                        <div class="audit-mini-lbl" id="lblAuditHOC">3. Liman & Hub Aktarma (HOC)</div>
+                        <div class="audit-mini-val" id="valAuditHOC">0,00 t</div>
+                        <div class="audit-mini-sub" id="subAuditHOC">GLEC v3 terminal elleçleme (1,3 kg/ton-hub)</div>
+                    </div>
+                    <div class="audit-mini-card" style="border-top-color:#f59e0b; background:#fffbeb;">
+                        <div class="audit-mini-lbl" id="lblAuditCat9">Kapsam 3 Kat. 9 (Hariç / Bilgi)</div>
+                        <div class="audit-mini-val" id="valAuditCat9" style="color:#b45309;">0,00 t</div>
+                        <div class="audit-mini-sub" id="subAuditCat9">Alıcı ödemeli (EXW/FCA/FOB) tahmini yük</div>
+                    </div>
+                </div>
+
+                <!-- EMEA, AMER & APAC KARTLARI -->
                 <div class="green-grid-2">
-                    <div class="green-panel" style="margin-bottom:0; position:relative; overflow:hidden;">
-                        <h3 id="lblEmeaEmission" style="margin:0 0 8px 0; color:#1e40af; font-size:14px;">🌍 Avrupa & Yakın Coğrafya (EMEA) Emisyonu</h3>
-                        <div id="emeaEmission" style="font-size:26px; font-weight:800; color:#1e3a8a;">0.00 t</div>
+                    <div class="green-panel" style="margin-bottom:0;">
+                        <h3 id="lblEmeaEmission" style="margin:0 0 8px 0; color:#1e40af; font-size:14px;">🌍 Avrupa & EMEA Koridoru Emisyonu (AB ETS / CountEmissionsEU)</h3>
+                        <div id="emeaEmission" style="font-size:24px; font-weight:800; color:#1e3a8a;">0.00 t</div>
                         <div id="emeaAnalysis" style="margin-top:10px; padding:8px 10px; background:#eff6ff; border-left:3px solid #3b82f6; border-radius:4px; font-size:11px; color:#334155;">Veri bekleniyor...</div>
                     </div>
-                    <div class="green-panel" style="margin-bottom:0; position:relative; overflow:hidden;">
-                        <h3 id="lblAmerEmission" style="margin:0 0 8px 0; color:#9a3412; font-size:14px;">🌎 Amerika Kıtası (AMER) Emisyonu</h3>
-                        <div id="amerEmission" style="font-size:26px; font-weight:800; color:#7c2d12;">0.00 t</div>
+                    <div class="green-panel" style="margin-bottom:0;">
+                        <h3 id="lblAmerEmission" style="margin:0 0 8px 0; color:#9a3412; font-size:14px;">🌎 Amerika Kıtası (AMER) & Diğer Denizaşırı (EPA SmartWay)</h3>
+                        <div id="amerEmission" style="font-size:24px; font-weight:800; color:#7c2d12;">0.00 t</div>
                         <div id="amerAnalysis" style="margin-top:10px; padding:8px 10px; background:#fff7ed; border-left:3px solid #f97316; border-radius:4px; font-size:11px; color:#334155;">Veri bekleniyor...</div>
                     </div>
                 </div>
 
                 <!-- AYLIK BÖLGESEL EMİSYON TABLOSU -->
                 <div class="green-panel">
-                    <h3 id="lblMonthlyAnalysis" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;"><i class="fa-solid fa-calendar-week" style="color:#059669; margin-right:6px;"></i>Aylık Bölgesel Emisyon Analizi (Ton CO2e)</h3>
+                    <h3 id="lblMonthlyAnalysis" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;"><i class="fa-solid fa-calendar-week" style="color:#059669; margin-right:6px;"></i>Aylık Bölgesel Emisyon Dağılımı (Ton CO2e - WTW)</h3>
                     <table class="green-table">
                         <thead>
                             <tr>
-                                <th style="text-align:left;" id="thMonth">Ay</th>
-                                <th class="text-right">Avrupa (EMEA)</th>
-                                <th class="text-right">Amerika (AMER)</th>
-                                <th class="text-right" id="thTotal">Toplam</th>
+                                <th style="text-align:left;" id="thMonth">Dönem (Ay)</th>
+                                <th class="text-right" id="thMonthEmea">Avrupa & EMEA</th>
+                                <th class="text-right" id="thMonthAmer">Amerika (AMER)</th>
+                                <th class="text-right" id="thMonthApac">Asya-Pasifik (APAC)</th>
+                                <th class="text-right" id="thTotal">Toplam (Ton CO2e)</th>
                             </tr>
                         </thead>
                         <tbody id="monthlyEmissionBody"></tbody>
                     </table>
                 </div>
 
-                <!-- MOD BAZLI EMİSYON DAĞILIMI -->
+                <!-- ALT-MOD VE KATSAYI BAZLI EMİSYON DAĞILIMI (DENETİM ŞEFFAFLIK TABLOSU) -->
                 <div class="green-panel">
-                    <h3 id="lblModeBreakdown" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;"><i class="fa-solid fa-truck-plane" style="color:#059669; margin-right:6px;"></i>Mod Bazlı Emisyon ve Mesafe Dağılımı Detayı</h3>
+                    <h3 id="lblModeBreakdown" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;"><i class="fa-solid fa-truck-plane" style="color:#059669; margin-right:6px;"></i>Taşıma Alt-Modu, Katsayı ve WTW Kırılım Tablosu (ISO 14083 TCE / HOC)</h3>
                     <table class="green-table">
                         <thead>
                             <tr>
-                                <th style="text-align:left;" id="thMode">Mod</th>
-                                <th class="text-right" id="thTripCount">Bacak / Sefer</th>
-                                <th class="text-right" id="thTotalDist">Toplam Mesafe (Km)</th>
-                                <th class="text-right" id="thEmission">Emisyon (Ton CO2e)</th>
+                                <th style="text-align:left;" id="thMode">Taşıma Alt-Modu / Aktivite</th>
+                                <th class="text-right" id="thFactorRef">Referans WTW Faktörü</th>
+                                <th class="text-right" id="thTripCount">Bacak / İşlem</th>
+                                <th class="text-right" id="thTotalDist">Mesafe / Hacim</th>
+                                <th class="text-right">TTW (Ton)</th>
+                                <th class="text-right">WTT (Ton)</th>
+                                <th class="text-right" id="thEmission">Toplam WTW (Ton)</th>
                                 <th class="text-right" id="thShare">Pay (%)</th>
                             </tr>
                         </thead>
@@ -1394,58 +1495,58 @@ body {
                     </table>
                 </div>
 
-                <!-- GRAFİK, YOĞUNLUK VE AI DANIŞMAN -->
+                <!-- GRAFİK, YOĞUNLUK VE AI DENETİM DANIŞMANI -->
                 <div class="green-grid-3">
                     <div class="green-panel" style="margin-bottom:0;">
-                        <h3 id="lblGraph" style="margin:0 0 12px 0; font-size:13px; color:#1e293b;"><i class="fa-solid fa-chart-pie" style="color:#10b981; margin-right:6px;"></i>Grafiksel Dağılım</h3>
+                        <h3 id="lblGraph" style="margin:0 0 12px 0; font-size:13px; color:#1e293b;"><i class="fa-solid fa-chart-pie" style="color:#10b981; margin-right:6px;"></i>Mod Bazlı WTW Dağılımı</h3>
                         <div style="height:210px; display:flex; justify-content:center;"><canvas id="co2ModeChart"></canvas></div>
                     </div>
                     <div class="green-panel" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-                        <h3 id="lblIntensity" style="margin:0 0 12px 0; font-size:13px; color:#1e293b; width:100%; text-align:left;"><i class="fa-solid fa-gauge-high" style="color:#10b981; margin-right:6px;"></i>Karbon Yoğunluğu (Verimlilik)</h3>
+                        <h3 id="lblIntensity" style="margin:0 0 12px 0; font-size:13px; color:#1e293b; width:100%; text-align:left;"><i class="fa-solid fa-gauge-high" style="color:#10b981; margin-right:6px;"></i>Birim Karbon Yoğunluğu</h3>
                         <div id="carbonIntensity" style="font-size:38px; font-weight:800; color:#1e293b; margin:10px 0 4px 0;">0</div>
-                        <div style="font-size:12px; color:#64748b; font-weight:700;">gCO2 / Ton-Km</div>
-                        <div id="lblIntensityNote" style="font-size:10.5px; color:#94a3b8; margin-top:12px; max-width:220px;">*Düşük değer, daha verimli ve çevreci operasyonları işaret eder.</div>
+                        <div style="font-size:12px; color:#64748b; font-weight:700;">gCO2e / Ton-Km (WTW)</div>
+                        <div id="lblIntensityNote" style="font-size:10.5px; color:#64748b; margin-top:12px; max-width:230px;">*Toplam WTW emisyonunun toplam taşıma işine (tkm) bölümüdür (ISO 14083 performans göstergesi).</div>
                     </div>
                     <div class="green-panel" style="margin-bottom:0;">
-                        <h3 id="lblAiAdvisor" style="margin:0 0 12px 0; font-size:13px; color:#1e293b;"><i class="fa-solid fa-robot" style="color:#10b981; margin-right:6px;"></i>AI Çevresel Danışman & Benchmark</h3>
+                        <h3 id="lblAiAdvisor" style="margin:0 0 12px 0; font-size:13px; color:#1e293b;"><i class="fa-solid fa-clipboard-check" style="color:#10b981; margin-right:6px;"></i>Denetim Bulguları & Azaltım Analizi</h3>
                         <div id="greenAiInsights" style="max-height:210px; overflow-y:auto;"></div>
                     </div>
                 </div>
 
                 <!-- NAKLİYECİ KARBON KARNESİ -->
                 <div class="green-panel">
-                    <h3 id="lblScorecard" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;"><i class="fa-solid fa-certificate" style="color:#059669; margin-right:6px;"></i>Nakliyeci Karbon Karnesi (Carrier Scorecard)</h3>
+                    <h3 id="lblScorecard" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;"><i class="fa-solid fa-certificate" style="color:#059669; margin-right:6px;"></i>Nakliyeci Karbon Yoğunluk Karnesi (EPA SmartWay & GLEC Kıyaslaması)</h3>
                     <table class="green-table">
                         <thead>
                             <tr>
-                                <th style="text-align:left;" id="thTransporter">Nakliyeci</th>
-                                <th style="text-align:center;" id="thMode2">Mod</th>
+                                <th style="text-align:left;" id="thTransporter">Nakliyeci / Forwarder</th>
+                                <th style="text-align:center;" id="thMode2">Kullanılan Modlar</th>
                                 <th class="text-right" id="thWork">Taşıma İşi (Ton-Km)</th>
-                                <th class="text-right" id="thTotalEmission">Toplam Emisyon (kgCO2e)</th>
-                                <th style="text-align:center;" id="thIntensity">Yoğunluk (gCO2/tkm)</th>
-                                <th style="text-align:center;" id="thScore">Karne Puanı</th>
+                                <th class="text-right" id="thTotalEmission">WTW Emisyon (kgCO2e)</th>
+                                <th style="text-align:center;" id="thIntensity">Yoğunluk (gCO2e/tkm)</th>
+                                <th style="text-align:center;" id="thScore">Verimlilik Sınıfı</th>
                             </tr>
                         </thead>
                         <tbody id="transporterScoreBody"></tbody>
                     </table>
                 </div>
 
-                <!-- DETAYLI EMİSYON DÖKÜMÜ -->
+                <!-- DETAYLI EMİSYON DÖKÜMÜ (FATURA NO VE ALT-MOD İZLENEBİLİRLİKLİ) -->
                 <div class="green-panel">
-                    <h3 id="lblDetailedBreakdown" style="margin:0 0 4px 0; font-size:14px; color:#1e293b;">Detaylı Sevkiyat Emisyon Dökümü (Kapsam 3 & Teslim Şekli)</h3>
-                    <p id="lblDetailNote" style="font-size:10.5px; color:#64748b; margin:0 0 12px 0;">*Teslim şekli EXW, FCA, FAS, FOB gibi alıcı sorumluluğundaki yükler Kapsam 3 satıcı karbon hesabına dahil edilmez.</p>
+                    <h3 id="lblDetailedBreakdown" style="margin:0 0 4px 0; font-size:14px; color:#1e293b;">Sevkiyat Bazlı Denetim İzi Dökümü (Kapsam 3 Kategori 4 - Satıcı Kontratlı Sevkiyatlar)</h3>
+                    <p id="lblDetailNote" style="font-size:10.5px; color:#64748b; margin:0 0 12px 0;">*GHG Protocol Kapsam 3 Kategori 4 sınırına uygun olarak navlunu satıcı tarafından üstlenilen sevkiyatları içerir. Alıcı ödemeli (EXW, FCA, FAS, FOB) yükler Kategori 9 özet kartında ayrıca raporlanmıştır.</p>
                     <div style="overflow-x:auto; margin-bottom:20px;">
                         <table class="green-table" id="greenDetailTable">
                             <thead>
                                 <tr>
-                                    <th style="text-align:left;" id="thDate">Tarih</th>
+                                    <th style="text-align:left;" id="thDate">Tarih / Fatura No</th>
                                     <th style="text-align:left;" id="thImporter">Müşteri / Alıcı</th>
-                                    <th style="text-align:left;" id="thDest">Destinasyon</th>
+                                    <th style="text-align:left;" id="thDest">Destinasyon & Bölge</th>
                                     <th style="text-align:center;" id="thIncoterm">Incoterm</th>
-                                    <th style="text-align:left;" id="thMode3">Mod</th>
-                                    <th class="text-right" id="thDistDetail">Mesafe Detayı (Km)</th>
-                                    <th class="text-right" id="thWeight">Ağırlık (Kg)</th>
-                                    <th class="text-right" id="thEmissionVal">Emisyon (kgCO2e)</th>
+                                    <th style="text-align:left;" id="thMode3">Alt-Mod & Faktör</th>
+                                    <th class="text-right" id="thDistDetail">Mesafe (SFD/GCD Km)</th>
+                                    <th class="text-right" id="thWeight">Brüt Ağırlık (Kg)</th>
+                                    <th class="text-right" id="thEmissionVal">WTW + Hub (kgCO2e)</th>
                                 </tr>
                             </thead>
                             <tbody id="greenTableBody"></tbody>
@@ -1455,42 +1556,49 @@ body {
 
                     <div class="green-grid-2" style="margin-bottom:0;">
                         <div style="border:1px solid #dbeafe; border-radius:8px; padding:12px;">
-                            <h4 id="lblEmeaList" style="margin:0 0 8px 0; font-size:12px; color:#1e40af; background:#eff6ff; padding:6px 10px; border-radius:6px;">🇪🇺 Avrupa (EMEA) Dökümü (Firma Bazlı kgCO2e)</h4>
+                            <h4 id="lblEmeaList" style="margin:0 0 8px 0; font-size:12px; color:#1e40af; background:#eff6ff; padding:6px 10px; border-radius:6px;">🇪🇺 Avrupa & EMEA Müşteri Bazlı Toplam (kgCO2e)</h4>
                             <table class="green-table"><tbody id="emeaTableBody"></tbody><tfoot id="emeaTotalFooter"></tfoot></table>
                         </div>
                         <div style="border:1px solid #ffedd5; border-radius:8px; padding:12px;">
-                            <h4 id="lblAmerList" style="margin:0 0 8px 0; font-size:12px; color:#9a3412; background:#fff7ed; padding:6px 10px; border-radius:6px;">🇺🇸 Amerika (AMER) Dökümü (Firma Bazlı kgCO2e)</h4>
+                            <h4 id="lblAmerList" style="margin:0 0 8px 0; font-size:12px; color:#9a3412; background:#fff7ed; padding:6px 10px; border-radius:6px;">🌎 Amerika & Denizaşırı Müşteri Bazlı Toplam (kgCO2e)</h4>
                             <table class="green-table"><tbody id="amerTableBody"></tbody><tfoot id="amerTotalFooter"></tfoot></table>
                         </div>
                     </div>
                 </div>
 
-                <!-- METODOLOJİ AÇIKLAMASI -->
+                <!-- AB VE ABD MEVZUAT UYUM & DENETİM METODOLOJİSİ BEYANI -->
                 <div class="green-disclaimer">
-                    <div style="font-weight:800; color:white; margin-bottom:8px; font-size:12px;"><i class="fa-solid fa-scale-balanced" style="color:#10b981; margin-right:6px;"></i> <span id="lblMethodologyTitle">Hesaplama Standartları ve Metodoloji</span></div>
-                    <ul style="margin:0; padding-left:18px;">
-                        <li id="disclaimer1" style="margin-bottom:5px;">Sunulan karbon emisyon raporları, lojistik sektörü için küresel geçerliliği olan <b>GLEC Framework (Global Logistics Emissions Council)</b> metodolojisi baz alınarak hazırlanmıştır.</li>
-                        <li id="disclaimer2" style="margin-bottom:5px;">Hesaplamalar <b>ISO 14083</b> standardı ile uyumlu olup, <b>Kapsam 3 (Scope 3)</b> lojistik emisyonlarını içerir (Deniz: 15 g/tkm, Kara: 90 g/tkm, Hava: 600 g/tkm).</li>
-                        <li id="disclaimer3">Kullanılan emisyon faktörleri <b>WTW (Well-to-Wheel / Kaynaktan Tekere)</b> prensibine dayanır. Alıcının taşıma sorumluluğunda olan Incoterms kapsamındaki gönderiler (EXW, FCA, FAS, FOB) hariç tutulmuştur.</li>
+                    <div style="font-weight:800; color:white; margin-bottom:8px; font-size:12.5px;">
+                        <i class="fa-solid fa-scale-balanced" style="color:#10b981; margin-right:6px;"></i>
+                        <span id="lblMethodologyTitle">Denetim Metodolojisi, Veri Kalitesi ve Uluslararası Mevzuat Uyum Beyanı (AB & ABD)</span>
+                    </div>
+                    <ul style="margin:0 0 10px 0; padding-left:18px;">
+                        <li id="disclaimer1" style="margin-bottom:5px;"></li>
+                        <li id="disclaimer2" style="margin-bottom:5px;"></li>
+                        <li id="disclaimer3"></li>
                     </ul>
+                    <div class="reg-matrix-grid">
+                        <div class="reg-box" id="regBoxEU"></div>
+                        <div class="reg-box" id="regBoxUS"></div>
+                    </div>
                 </div>
 
                 <!-- YÖNETİM KURULU SUNUMU İÇİN RESMİ ONAY & BELGE KÜNYESİ (SADECE YAZDIRIRKEN GÖRÜNÜR) -->
                 <div class="exec-print-footer">
                     <div class="exec-sign-col">
-                        <div class="exec-sign-title">RAPORU HAZIRLAYAN</div>
-                        <div class="exec-sign-sub">Lojistik & Dış Ticaret Operasyon Birimi</div>
-                        <div class="exec-sign-line">İmza / Tarih</div>
+                        <div class="exec-sign-title" id="signTitle1">RAPORU HAZIRLAYAN</div>
+                        <div class="exec-sign-sub" id="signSub1">Lojistik & Dış Ticaret Operasyon Birimi</div>
+                        <div class="exec-sign-line" id="signLine1">İmza / Tarih</div>
                     </div>
                     <div class="exec-sign-col">
-                        <div class="exec-sign-title">DOĞRULAMA & STANDART</div>
-                        <div class="exec-sign-sub">EN ISO 14083:2023 & GLEC v3.0 WTW Kapsam 3</div>
-                        <div class="exec-sign-line">Sistem Kayıt No: <span id="execPrintDocId">ESG-2026</span></div>
+                        <div class="exec-sign-title" id="signTitle2">METODOLOJİK DOĞRULAMA</div>
+                        <div class="exec-sign-sub" id="signSub2">EN ISO 14083:2023 · GLEC v3.2 · GHG Protocol Cat. 4</div>
+                        <div class="exec-sign-line">Belge No: <span id="execPrintDocId">ESG-2027</span></div>
                     </div>
                     <div class="exec-sign-col">
-                        <div class="exec-sign-title">YÖNETİM ONAYI</div>
-                        <div class="exec-sign-sub">Sürdürülebilirlik & Üst Yönetim</div>
-                        <div class="exec-sign-line">Kaşe / İmza</div>
+                        <div class="exec-sign-title" id="signTitle3">YÖNETİM ONAYI</div>
+                        <div class="exec-sign-sub" id="signSub3">Sürdürülebilirlik & Üst Yönetim</div>
+                        <div class="exec-sign-line" id="signLine3">Kaşe / İmza</div>
                     </div>
                 </div>
             </div>
@@ -5076,6 +5184,665 @@ document.addEventListener('keydown', function(e) {
         }
     }
 });
+// ============================================================================
+// EN ISO 14083:2023 & GLEC v3.2 DENETİM SINIFI (AUDIT-GRADE) KARBON MOTORU
+// (WTW = TTW + WTT + Liman/Hub Elleçleme HOC | Kapsam 3 Kat. 4 & Kat. 9 Ayrımı)
+// ============================================================================
+const AUDIT_GLEC_FACTORS = {
+    // Birimler: kgCO2e / Ton-Km (GLEC v3.2 & UK DESNZ/DEFRA WTW varsayılan sektör ortalamaları)
+    SEA_CONTAINER: { ttw: 0.0132, wtt: 0.0029, wtw: 0.0161, labelTr: 'Deniz-Konteyner', labelEn: 'Sea-Container' },
+    SEA_RORO:      { ttw: 0.0501, wtt: 0.0101, wtw: 0.0602, labelTr: 'Deniz-RoRo/Feribot', labelEn: 'Sea-RoRo/Ferry' },
+    ROAD_HGV_FTL:  { ttw: 0.0730, wtt: 0.0230, wtw: 0.0960, labelTr: 'Kara-Tır (HGV)', labelEn: 'Road-HGV' },
+    ROAD_HGV_LTL:  { ttw: 0.0850, wtt: 0.0270, wtw: 0.1120, labelTr: 'Kara-Parsiyel (LTL)', labelEn: 'Road-LTL' },
+    ROAD_LCV_VAN:  { ttw: 0.3670, wtt: 0.0980, wtw: 0.4650, labelTr: 'Kara-Minivan (LCV)', labelEn: 'Road-LCV Van' },
+    AIR_SHORT_MED: { ttw: 0.6480, wtt: 0.1620, wtw: 0.8100, labelTr: 'Hava-Kısa/Orta', labelEn: 'Air-Short/Med' },
+    AIR_LONG_HAUL: { ttw: 0.4860, wtt: 0.1220, wtw: 0.6080, labelTr: 'Hava-Uzun Mesafe', labelEn: 'Air-LongHaul' },
+    // GLEC v3 Lojistik Hub / Liman Aktarma (HOC): kgCO2e / Ton (aktarma terminali başına)
+    HUB_TERMINAL:  { ttw: 1.0000, wtt: 0.3000, wtw: 1.3000, labelTr: 'Liman/Hub Elleçleme', labelEn: 'Port/Hub Handling' }
+};
+
+function classifyAuditRegion(countryCode, countryName) {
+    let code = resolveCountryCodeFromInput(countryCode || countryName || '');
+    let check = ((countryCode || '') + ' ' + (countryName || '')).toLocaleUpperCase('tr-TR');
+    if (['US', 'CA', 'MX', 'BR', 'AR'].includes(code) ||
+        check.includes('AMER') || check.includes('ABD') || check.includes('KANADA') ||
+        check.includes('MEKSİKA') || check.includes('BREZİLYA') || check.includes('ARJANTİN')) {
+        return 'AMER';
+    }
+    if (['CN', 'JP', 'KR', 'IN', 'AU', 'TW', 'SG', 'MY', 'ID', 'VN', 'BD', 'PK'].includes(code) ||
+        check.includes('ÇİN') || check.includes('HİNDİSTAN') || check.includes('JAPONYA') ||
+        check.includes('KORE') || check.includes('AVUSTRALYA') || check.includes('TAYVAN')) {
+        return 'APAC';
+    }
+    return 'EMEA';
+}
+
+// Tüm sistem için tekil, denetlenebilir ISO 14083 hesaplama fonksiyonu
+calculateCardCO2 = function(c) {
+    let cleanInco = (c.incoterm || 'DAP').toString().split(' ')[0].trim().toUpperCase();
+    let isCat9 = BUYER_RESPONSIBLE_INCOTERMS.includes(cleanInco);
+
+    let grossKg = parseLocalNumber(c.gross);
+    let netKg = parseLocalNumber(c.net);
+    let weightKg = grossKg || netKg;
+    let weightTon = weightKg / 1000;
+    let usedNetFallback = (grossKg === 0 && netKg > 0);
+
+    let dS = parseFloat(c.distSea) || 0;
+    let dR = parseFloat(c.distRoad) || 0;
+    let dA = parseFloat(c.distAir) || 0;
+
+    // ISO 14083 Hava Kargo GCD + 95 km yaklaşma/tırmanma düzeltmesi
+    let dA_iso = dA > 0 ? (dA + 95) : 0;
+    let totalKm = dS + dR + dA_iso;
+
+    // 1. Deniz Alt-Modu Seçimi: Tır/Minivan veya RORO profili ise Ro-Ro Feribot, Gemi ise Konteyner
+    let isRoRoSea = dS > 0 && (c.mode === 'Tır' || c.mode === 'Minivan' || (c.roroProfile || '').startsWith('RORO_'));
+    let seaFac = isRoRoSea ? AUDIT_GLEC_FACTORS.SEA_RORO : AUDIT_GLEC_FACTORS.SEA_CONTAINER;
+    let seaSubKey = isRoRoSea ? 'SEA_RORO' : 'SEA_CONTAINER';
+
+    // 2. Kara Alt-Modu Seçimi: Minivan (LCV) vs Parsiyel Tır (LTL) vs Komple Tır (FTL)
+    let isVan = (c.mode === 'Minivan');
+    let isLtl = !isVan && ((c.roadSub || '').toLocaleUpperCase('tr-TR').includes('PARSİYEL') || (c.roadSub || '').toUpperCase().includes('LTL'));
+    let roadFac = isVan ? AUDIT_GLEC_FACTORS.ROAD_LCV_VAN : (isLtl ? AUDIT_GLEC_FACTORS.ROAD_HGV_LTL : AUDIT_GLEC_FACTORS.ROAD_HGV_FTL);
+    let roadSubKey = isVan ? 'ROAD_LCV_VAN' : (isLtl ? 'ROAD_HGV_LTL' : 'ROAD_HGV_FTL');
+
+    // 3. Hava Alt-Modu Seçimi (<3700 km Kısa/Orta, >=3700 km Uzun Mesafe)
+    let airFac = dA < 3700 ? AUDIT_GLEC_FACTORS.AIR_SHORT_MED : AUDIT_GLEC_FACTORS.AIR_LONG_HAUL;
+    let airSubKey = dA < 3700 ? 'AIR_SHORT_MED' : 'AIR_LONG_HAUL';
+
+    // 4. Lojistik Hub / Liman Elleçleme (HOC) Sayısı
+    let hubCount = 0;
+    if (dS > 0) hubCount += 2; // Çıkış + Varış Limanı/Ro-Ro Terminali
+    if (dA > 0) hubCount += 2; // Çıkış + Varış Havalimanı Kargo Terminali
+    if (dS === 0 && dA === 0 && isLtl && dR > 0) hubCount += 1; // Parsiyel Konsolidasyon Hub'ı
+
+    let ttwSea = 0, wttSea = 0, ttwRoad = 0, wttRoad = 0, ttwAir = 0, wttAir = 0, ttwHub = 0, wttHub = 0;
+
+    if (weightTon > 0 && totalKm > 0) {
+        ttwSea  = dS * weightTon * seaFac.ttw;
+        wttSea  = dS * weightTon * seaFac.wtt;
+        ttwRoad = dR * weightTon * roadFac.ttw;
+        wttRoad = dR * weightTon * roadFac.wtt;
+        ttwAir  = dA_iso * weightTon * airFac.ttw;
+        wttAir  = dA_iso * weightTon * airFac.wtt;
+        ttwHub  = hubCount * weightTon * AUDIT_GLEC_FACTORS.HUB_TERMINAL.ttw;
+        wttHub  = hubCount * weightTon * AUDIT_GLEC_FACTORS.HUB_TERMINAL.wtt;
+    }
+
+    let totalTTW = ttwSea + ttwRoad + ttwAir + ttwHub;
+    let totalWTT = wttSea + wttRoad + wttAir + wttHub;
+    let rawWTW   = totalTTW + totalWTT;
+
+    // Kategori 9 (EXW/FCA/FOB/FAS) için eğer kartta Km girilmemişse bilgi amaçlı koridor tahmini
+    let cat9EstKg = 0;
+    if (isCat9 && weightTon > 0) {
+        if (rawWTW > 0) {
+            cat9EstKg = rawWTW;
+        } else if (c.country || c.countryName) {
+            let estRoute = computeKorfezIntermodalKm(c.country || c.countryName, c.city, c.mode || 'Tır', 'AUTO');
+            let eSea = (estRoute.sea || 0) * weightTon * (c.mode === 'Gemi' ? AUDIT_GLEC_FACTORS.SEA_CONTAINER.wtw : AUDIT_GLEC_FACTORS.SEA_RORO.wtw);
+            let eRoad = (estRoute.road || 0) * weightTon * roadFac.wtw;
+            let eAir = (estRoute.air ? estRoute.air + 95 : 0) * weightTon * airFac.wtw;
+            cat9EstKg = eSea + eRoad + eAir;
+        }
+    }
+
+    return {
+        excluded: isCat9,
+        cleanInco: cleanInco,
+        totalKm: dS + dR + dA, // Kullanıcının girdiği/gördüğü rota km'si
+        isoTotalKm: totalKm,   // Hava +95 km dahil ISO mesafesi
+        weightKg: weightKg,
+        weightTon: weightTon,
+        usedNetFallback: usedNetFallback,
+        co2Kg: isCat9 ? 0 : rawWTW,
+        cat9EstKg: cat9EstKg,
+        ttwKg: isCat9 ? 0 : totalTTW,
+        wttKg: isCat9 ? 0 : totalWTT,
+        hubKg: isCat9 ? 0 : (ttwHub + wttHub),
+        hubCount: hubCount,
+        dS, dR, dA, dA_iso,
+        seaSubKey, roadSubKey, airSubKey,
+        seaFac, roadFac, airFac,
+        eSeaKg: ttwSea + wttSea,
+        eRoadKg: ttwRoad + wttRoad,
+        eAirKg: ttwAir + wttAir
+    };
+};
+
+function updateGreenAuditStaticTexts() {
+    const isEn = currentGreenLang === 'en';
+    document.getElementById('langBtnText').innerText = isEn ? '🇹🇷 Türkçe Denetim Raporu' : '🇬🇧 English Audit Report';
+    document.getElementById('greenHeaderSub').innerText = isEn
+        ? 'EN ISO 14083:2023 & GHG PROTOCOL SCOPE 3 (CATEGORY 4) LOGISTICS EMISSIONS INVENTORY'
+        : 'EN ISO 14083:2023 & GHG PROTOCOL KAPSAM 3 (KATEGORİ 4) LOJİSTİK EMİSYON ENVANTERİ';
+    document.getElementById('greenBoundaryBadge').innerText = isEn
+        ? 'System Boundary: WTW (TTW + WTT + Port/Hub HOC)'
+        : 'Sistem Sınırı: WTW (TTW + WTT + Liman HOC)';
+    document.getElementById('greenTitle').innerText = isEn
+        ? 'Green Logistics & Sustainability Audit Report'
+        : 'Yeşil Lojistik & Sürdürülebilirlik Denetim Raporu';
+    document.getElementById('greenSubtitle').innerText = isEn
+        ? 'WTW Quantification aligned with EN ISO 14083:2023, GLEC Framework v3.2, CountEmissionsEU (Reg. 2026/1030) & US EPA SmartWay'
+        : 'EN ISO 14083:2023, GLEC Framework v3.2, AB CountEmissionsEU (Reg. 2026/1030) ve US EPA SmartWay Uyumlu WTW Analizi';
+    document.getElementById('lblTotalCO2').innerText = isEn ? 'SCOPE 3 CAT. 4 FOOTPRINT (WTW)' : 'KAPSAM 3 KAT. 4 KARBON AYAK İZİ (WTW)';
+    document.getElementById('lblTotalWorkHero').innerText = isEn ? 'TOTAL TRANSPORT ACTIVITY' : 'TOPLAM TAŞIMA İŞİ';
+    document.getElementById('lblTotalDistHero').innerText = isEn ? 'COVERED DISTANCE' : 'KAPSAMA DAHİL MESAFE';
+    document.getElementById('lblTrees').innerText = isEn ? 'NATURAL SEQUESTRATION EQUIV.' : 'DOĞAL TUTUM EŞDEĞERİ (GÖSTERGE)';
+    document.getElementById('lblTreeUnit').innerText = isEn ? 'Tree-Years (~22 kg/yr · Not an Offset)' : 'Ağaç-Yıl (~22 kg/yıl · Offset Değildir)';
+
+    document.getElementById('lblAuditTTW').innerText = isEn ? '1. Vehicle Operation (TTW)' : '1. Doğrudan Operasyon (TTW)';
+    document.getElementById('subAuditTTW').innerText = isEn ? 'Tank-to-Wheel direct fuel combustion CO2e' : 'Tank-to-Wheel (Araç yakıt yanması CO2e)';
+    document.getElementById('lblAuditWTT').innerText = isEn ? '2. Energy Provision (WTT)' : '2. Enerji Tedariki (WTT)';
+    document.getElementById('subAuditWTT').innerText = isEn ? 'Well-to-Tank upstream fuel lifecycle CO2e' : 'Well-to-Tank (Yakıt üretim & rafineri CO2e)';
+    document.getElementById('lblAuditHOC').innerText = isEn ? '3. Port & Hub Handling (HOC)' : '3. Liman & Hub Aktarma (HOC)';
+    document.getElementById('subAuditHOC').innerText = isEn ? 'GLEC v3 transshipment default (1.3 kg/t-hub)' : 'GLEC v3 terminal elleçleme (1,3 kg/ton-hub)';
+    document.getElementById('lblAuditCat9').innerText = isEn ? 'Scope 3 Cat. 9 (Excluded / Info)' : 'Kapsam 3 Kat. 9 (Hariç / Bilgi)';
+
+    document.getElementById('lblEmeaEmission').innerText = isEn ? '🌍 Europe & EMEA Corridor (EU ETS / CountEmissionsEU)' : '🌍 Avrupa & EMEA Koridoru Emisyonu (AB ETS / CountEmissionsEU)';
+    document.getElementById('lblAmerEmission').innerText = isEn ? '🌎 Americas (AMER) & APAC Deep-Sea (EPA SmartWay)' : '🌎 Amerika Kıtası (AMER) & Diğer Denizaşırı (EPA SmartWay)';
+    document.getElementById('lblMonthlyAnalysis').innerHTML = isEn
+        ? '<i class="fa-solid fa-calendar-week" style="color:#059669; margin-right:6px;"></i>Monthly Regional WTW Emission Breakdown (Ton CO2e)'
+        : '<i class="fa-solid fa-calendar-week" style="color:#059669; margin-right:6px;"></i>Aylık Bölgesel Emisyon Dağılımı (Ton CO2e - WTW)';
+    document.getElementById('thMonth').innerText = isEn ? 'Month' : 'Dönem (Ay)';
+    document.getElementById('thMonthEmea').innerText = isEn ? 'Europe & EMEA' : 'Avrupa & EMEA';
+    document.getElementById('thMonthAmer').innerText = isEn ? 'Americas (AMER)' : 'Amerika (AMER)';
+    document.getElementById('thMonthApac').innerText = isEn ? 'Asia-Pacific (APAC)' : 'Asya-Pasifik (APAC)';
+    document.getElementById('thTotal').innerText = isEn ? 'Total (Ton CO2e)' : 'Toplam (Ton CO2e)';
+
+    document.getElementById('lblModeBreakdown').innerHTML = isEn
+        ? '<i class="fa-solid fa-truck-plane" style="color:#059669; margin-right:6px;"></i>Transport Sub-Mode, Applied Factor & WTW Split (ISO 14083 TCE / HOC)'
+        : '<i class="fa-solid fa-truck-plane" style="color:#059669; margin-right:6px;"></i>Taşıma Alt-Modu, Katsayı ve WTW Kırılım Tablosu (ISO 14083 TCE / HOC)';
+    document.getElementById('thMode').innerText = isEn ? 'Sub-Mode / Activity' : 'Taşıma Alt-Modu / Aktivite';
+    document.getElementById('thFactorRef').innerText = isEn ? 'Applied WTW Factor' : 'Referans WTW Faktörü';
+    document.getElementById('thTripCount').innerText = isEn ? 'Legs / Ops' : 'Bacak / İşlem';
+    document.getElementById('thTotalDist').innerText = isEn ? 'Distance / Mass' : 'Mesafe / Hacim';
+    document.getElementById('thEmission').innerText = isEn ? 'Total WTW (t)' : 'Toplam WTW (Ton)';
+    document.getElementById('thShare').innerText = isEn ? 'Share (%)' : 'Pay (%)';
+
+    document.getElementById('lblGraph').innerHTML = isEn ? '<i class="fa-solid fa-chart-pie" style="color:#10b981; margin-right:6px;"></i>WTW Modal Split' : '<i class="fa-solid fa-chart-pie" style="color:#10b981; margin-right:6px;"></i>Mod Bazlı WTW Dağılımı';
+    document.getElementById('lblIntensity').innerHTML = isEn ? '<i class="fa-solid fa-gauge-high" style="color:#10b981; margin-right:6px;"></i>Carbon Intensity' : '<i class="fa-solid fa-gauge-high" style="color:#10b981; margin-right:6px;"></i>Birim Karbon Yoğunluğu';
+    document.getElementById('lblIntensityNote').innerText = isEn
+        ? '*Total WTW emissions divided by total transport work (tkm) per EN ISO 14083.'
+        : '*Toplam WTW emisyonunun toplam taşıma işine (tkm) bölümüdür (ISO 14083 performans göstergesi).';
+    document.getElementById('lblAiAdvisor').innerHTML = isEn ? '<i class="fa-solid fa-clipboard-check" style="color:#10b981; margin-right:6px;"></i>Audit Insights & Decarbonization' : '<i class="fa-solid fa-clipboard-check" style="color:#10b981; margin-right:6px;"></i>Denetim Bulguları & Azaltım Analizi';
+
+    document.getElementById('lblScorecard').innerHTML = isEn
+        ? '<i class="fa-solid fa-certificate" style="color:#059669; margin-right:6px;"></i>Carrier Carbon Intensity Scorecard (EPA SmartWay & GLEC Benchmark)'
+        : '<i class="fa-solid fa-certificate" style="color:#059669; margin-right:6px;"></i>Nakliyeci Karbon Yoğunluk Karnesi (EPA SmartWay & GLEC Kıyaslaması)';
+    document.getElementById('thTransporter').innerText = isEn ? 'Carrier / Forwarder' : 'Nakliyeci / Forwarder';
+    document.getElementById('thMode2').innerText = isEn ? 'Modes' : 'Kullanılan Modlar';
+    document.getElementById('thWork').innerText = isEn ? 'Transport Work (tkm)' : 'Taşıma İşi (Ton-Km)';
+    document.getElementById('thTotalEmission').innerText = isEn ? 'WTW Emission (kgCO2e)' : 'WTW Emisyon (kgCO2e)';
+    document.getElementById('thIntensity').innerText = isEn ? 'Intensity (gCO2e/tkm)' : 'Yoğunluk (gCO2e/tkm)';
+    document.getElementById('thScore').innerText = isEn ? 'Efficiency Class' : 'Verimlilik Sınıfı';
+
+    document.getElementById('lblDetailedBreakdown').innerText = isEn
+        ? 'Consignment-Level Audit Trail (Scope 3 Category 4 – Seller-Contracted Outbound Freight)'
+        : 'Sevkiyat Bazlı Denetim İzi Dökümü (Kapsam 3 Kategori 4 - Satıcı Kontratlı Sevkiyatlar)';
+    document.getElementById('lblDetailNote').innerText = isEn
+        ? '*Includes outbound shipments paid/contracted by the reporting company (Scope 3 Cat. 4). Buyer-paid shipments (EXW, FCA, FAS, FOB) are isolated under Scope 3 Cat. 9 to prevent double counting.'
+        : '*GHG Protocol Kapsam 3 Kategori 4 sınırına uygun olarak navlunu satıcı tarafından üstlenilen sevkiyatları içerir. Alıcı ödemeli (EXW, FCA, FAS, FOB) yükler Kategori 9 özet kartında ayrıca raporlanmıştır.';
+    document.getElementById('thDate').innerText = isEn ? 'Date / Invoice No' : 'Tarih / Fatura No';
+    document.getElementById('thImporter').innerText = isEn ? 'Customer / Consignee' : 'Müşteri / Alıcı';
+    document.getElementById('thDest').innerText = isEn ? 'Destination & Region' : 'Destinasyon & Bölge';
+    document.getElementById('thMode3').innerText = isEn ? 'Sub-Mode & Factor' : 'Alt-Mod & Faktör';
+    document.getElementById('thDistDetail').innerText = isEn ? 'Distance (SFD/GCD Km)' : 'Mesafe (SFD/GCD Km)';
+    document.getElementById('thWeight').innerText = isEn ? 'Gross Mass (Kg)' : 'Brüt Ağırlık (Kg)';
+    document.getElementById('thEmissionVal').innerText = isEn ? 'WTW + Hub (kgCO2e)' : 'WTW + Hub (kgCO2e)';
+    document.getElementById('lblEmeaList').innerText = isEn ? '🇪🇺 Europe & EMEA Aggregated by Customer (kgCO2e)' : '🇪🇺 Avrupa & EMEA Müşteri Bazlı Toplam (kgCO2e)';
+    document.getElementById('lblAmerList').innerText = isEn ? '🌎 Americas & APAC Aggregated by Customer (kgCO2e)' : '🌎 Amerika & Denizaşırı Müşteri Bazlı Toplam (kgCO2e)';
+
+    document.getElementById('lblMethodologyTitle').innerText = isEn
+        ? 'Audit Methodology, Data Quality & International Regulatory Alignment (EU & US)'
+        : 'Denetim Metodolojisi, Veri Kalitesi ve Uluslararası Mevzuat Uyum Beyanı (AB & ABD)';
+
+    document.getElementById('disclaimer1').innerHTML = isEn
+        ? '<b>Quantification Method & System Boundary (EN ISO 14083:2023 & GLEC v3.2):</b> Emissions are quantified using the activity-based distance method [Mass (t) × Distance (km) × Mode-Specific WTW Factor] + Logistics Hub Transshipment (HOC: 1.3 kg CO2e/t per port/terminal transfer). All values are expressed in <b>CO2-equivalent (CO2e, IPCC GWP100)</b> on a full <b>Well-to-Wheel (WTW = TTW + WTT)</b> lifecycle basis. Distances follow Shortest Feasible Distance (SFD) for road/sea and Great Circle Distance + 95 km terminal/climb uplift (GCD+95 km, excluding non-CO2 radiative forcing index) for air cargo.'
+        : '<b>Hesaplama Metodolojisi ve Sistem Sınırı (EN ISO 14083:2023 & GLEC v3.2):</b> Emisyonlar aktivite bazlı mesafe yöntemiyle [Brüt Kütle (t) × Mesafe (km) × Alt-Mod WTW Faktörü] + Lojistik Hub/Liman Elleçleme (HOC: terminal aktarması başına 1,3 kg CO2e/ton) formülüyle hesaplanmıştır. Sonuçlar <b>IPCC GWP100 CO2-eşdeğeri (CO2e)</b> cinsinden tam yakıt yaşam döngüsü <b>WTW (TTW doğrudan yanma + WTT yakıt üretim/tedarik)</b> sınırında raporlanır. Kara ve denizde En Kısa Uygulanabilir Mesafe (SFD), havada Büyük Daire Mesafesi + 95 km manevra düzeltmesi (GCD+95 km, RFI hariç) esas alınmıştır.';
+
+    document.getElementById('disclaimer2').innerHTML = isEn
+        ? '<b>Organizational Boundary (GHG Protocol Scope 3 Cat. 4 vs. Cat. 9):</b> Shipments where main carriage is contracted/paid by the exporter (DAP, DDP, CIF, CFR, CPT, CIP, DPU) are accounted under <b>Scope 3 Category 4</b>. Buyer-contracted shipments (EXW, FCA, FAS, FOB) belong to <b>Scope 3 Category 9</b> (Downstream) and are disclosed separately in the Category 9 summary box to prevent double counting with customers\' Category 4 inventories.'
+        : '<b>Organizasyonel Sınır (GHG Protocol Kapsam 3 Kat. 4 ve Kat. 9 Ayrımı):</b> Navlunu ihracatçı tarafından karşılanan sevkiyatlar (DAP, DDP, CIF, CFR, CPT, CIP, DPU) <b>Kapsam 3 Kategori 4</b> envanterine dahil edilmiştir. Taşıma kontratı alıcıya ait olan sevkiyatlar (EXW, FCA, FAS, FOB) mükerrer sayımı önlemek adına Kategori 4 toplamı dışında tutulmuş ve <b>Kapsam 3 Kategori 9</b> bilgi kartında ayrıca beyan edilmiştir.';
+
+    document.getElementById('disclaimer3').innerHTML = isEn
+        ? '<b>Data Quality Tier & No-Offsetting Rule:</b> Calculations combine <b>Primary Activity Data</b> (actual shipment gross mass and commercial invoice audit trail) with <b>Modeled Corridor SFD/GCD</b> and <b>GLEC v3.2 / UK DESNZ Default WTW Intensity Factors</b> (distinguishing Ro-Ro ferries from container ships and LCV vans from articulated HGVs). Per ISO 14083 Clause 11, no carbon offsets or emissions trading allowances have been deducted; tree-year figures are illustrative sequestration equivalents only.'
+        : '<b>Veri Kalitesi Katmanı ve Denkleştirme (Offset) Yasağı:</b> Hesaplamalarda <b>Birincil Aktivite Verisi</b> (fatura/çeki listesi gerçek brüt ağırlığı) ile <b>Körfez çıkışlı modellenmiş koridor mesafeleri</b> ve <b>GLEC v3.2 / UK DESNZ Varsayılan (Default Tier) WTW Faktörleri</b> (Ro-Ro gemisi ile konteyner gemisi ve Minivan ile Tır ayrıştırılarak) kullanılmıştır. ISO 14083 gereği sonuçlardan herhangi bir karbon kredisi (offset) veya emisyon ticareti düşülmemiştir; ağaç-yıl verisi yalnızca gösterge niteliğindedir.';
+
+    document.getElementById('regBoxEU').innerHTML = isEn
+        ? '<div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">🇪🇺 European Union (EU) Regulatory Alignment</div><div style="font-size:10.5px;">Aligned with <b>Regulation (EU) 2026/1030 (CountEmissionsEU)</b> establishing EN ISO 14083:2023 as the common EU transport GHG method, and supports customer value-chain disclosures under <b>CSRD (Directive (EU) 2022/2464 & 2026/470) / ESRS E1</b>. Reflects maritime legs subject to <b>EU ETS Maritime (Directive 2023/959)</b> & <b>FuelEU Maritime</b>. Note: Outbound freight emissions are distinct from <b>EU CBAM (Reg. 2023/956)</b> installation-level embedded product emissions.</div>'
+        : '<div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">🇪🇺 Avrupa Birliği (AB) Mevzuat Uyumu</div><div style="font-size:10.5px;">AB taşımacılık emisyon beyanlarında EN ISO 14083:2023 standardını tek ortak yöntem kılan <b>Regulation (EU) 2026/1030 (CountEmissionsEU)</b> ve AB\'li müşterilerin <b>CSRD (Directive 2022/2464 & 2026/470) / ESRS E1</b> tedarik zinciri veri talepleriyle uyumludur. <b>EU ETS Maritime</b> ve <b>FuelEU Maritime</b> kapsamındaki deniz/Ro-Ro bacaklarını ayrıştırır. <i>Not: Uluslararası nakliye emisyonları <b>AB SKDM (CBAM - Reg. 2023/956)</b> fabrika içi gömülü ürün emisyonu matrahına dahil değildir.</i></div>';
+
+    document.getElementById('regBoxUS').innerHTML = isEn
+        ? '<div style="font-weight:800; color:#93c5fd; margin-bottom:4px;">🇺🇸 United States (US) Standards & Frameworks</div><div style="font-size:10.5px;">Structured in accordance with the <b>GHG Protocol Corporate Value Chain (Scope 3) Standard</b> and carrier intensity metrics aligned with the <b>US EPA SmartWay Transport Partnership</b> for North American intermodal/drayage legs. Supports customer supply-chain inquiries under <b>CDP</b>, <b>SBTi</b>, and <b>California SB 253</b> value-chain transparency principles.</div>'
+        : '<div style="font-weight:800; color:#93c5fd; margin-bottom:4px;">🇺🇸 ABD Mevzuat ve Standart Uyumu</div><div style="font-size:10.5px;"><b>GHG Protocol Corporate Value Chain (Scope 3)</b> standardı ve Kuzey Amerika liman sonrası iç karayolu/intermodal taşımalarında referans alınan <b>US EPA SmartWay Transport Partnership</b> taşıyıcı verimlilik metrikleriyle uyumludur. ABD\'li müşterilerin <b>CDP</b>, <b>SBTi</b> ve <b>California SB 253</b> değer zinciri şeffaflık taleplerini karşılar.</div>';
+
+    document.getElementById('signTitle1').innerText = isEn ? 'PREPARED BY' : 'RAPORU HAZIRLAYAN';
+    document.getElementById('signSub1').innerText   = isEn ? 'Logistics & Foreign Trade Operations' : 'Lojistik & Dış Ticaret Operasyon Birimi';
+    document.getElementById('signLine1').innerText  = isEn ? 'Signature / Date' : 'İmza / Tarih';
+    document.getElementById('signTitle2').innerText = isEn ? 'METHODOLOGY & STANDARD' : 'METODOLOJİK DOĞRULAMA';
+    document.getElementById('signTitle3').innerText = isEn ? 'EXECUTIVE APPROVAL' : 'YÖNETİM ONAYI';
+    document.getElementById('signSub3').innerText   = isEn ? 'Sustainability & Executive Management' : 'Sürdürülebilirlik & Üst Yönetim';
+    document.getElementById('signLine3').innerText  = isEn ? 'Stamp / Signature' : 'Kaşe / İmza';
+}
+
+toggleGreenLanguage = function() {
+    currentGreenLang = currentGreenLang === 'tr' ? 'en' : 'tr';
+    updateGreenAuditStaticTexts();
+    renderGreenAnalysis();
+};
+
+renderGreenAnalysis = function() {
+    updateGreenAuditStaticTexts();
+    const isEn = currentGreenLang === 'en';
+    const selectedPeriod = document.getElementById('greenPeriodSelect').value || 'ALL';
+    const periodLabel = selectedPeriod === 'ALL' ? (isEn ? 'All Periods' : 'Tüm Dönemler') : selectedPeriod;
+    document.getElementById('greenPrintDateBadge').innerText = `${isEn ? 'Report Date' : 'Rapor Tarihi'}: ${new Date().toLocaleDateString(isEn ? 'en-GB' : 'tr-TR')} | ${isEn ? 'Period' : 'Dönem'}: ${periodLabel}`;
+
+    let allCards = [];
+    document.querySelectorAll('.shipment-wrapper').forEach(w => allCards.push(extractCardData(w)));
+
+    let periodCards = allCards.filter(c => {
+        if (selectedPeriod === 'ALL') return true;
+        let refDate = c.dateLoad || c.dateInvoice || "";
+        return refDate.substring(0, 4) === selectedPeriod;
+    });
+
+    let totalCO2 = 0, totalTTW = 0, totalWTT = 0, totalHOC = 0;
+    let totalTonKm = 0, totalCoveredKm = 0;
+    let cat4EligibleCount = 0, cat4CompleteCount = 0, netFallbackCount = 0;
+    let cat9Count = 0, cat9MassTon = 0, cat9EstCO2Kg = 0;
+
+    let regionEmission = { EMEA: 0, AMER: 0, APAC: 0 };
+    let amerAirUsed = false;
+    let monthlyEmission = {};
+    let transporterStats = {};
+    let emeaFirms = {}, amerApacFirms = {};
+    let chartGroups = { Sea: 0, Road: 0, Air: 0, Hub: 0 };
+
+    let subModeStats = {
+        SEA_CONTAINER: { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '16.1 g/tkm' },
+        SEA_RORO:      { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '60.2 g/tkm' },
+        ROAD_HGV_FTL:  { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '96.0 g/tkm' },
+        ROAD_HGV_LTL:  { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '112.0 g/tkm' },
+        ROAD_LCV_VAN:  { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '465.0 g/tkm' },
+        AIR_SHORT_MED: { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '810.0 g/tkm' },
+        AIR_LONG_HAUL: { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '608.0 g/tkm' },
+        HUB_TERMINAL:  { count: 0, dist: 0, ttw: 0, wtt: 0, co2: 0, fac: '1.30 kg/t-hub', isHub: true }
+    };
+
+    const tbody = document.getElementById('greenTableBody'); tbody.innerHTML = '';
+    const footer = document.getElementById('greenTotalFooter'); footer.innerHTML = '';
+    const emeaBody = document.getElementById('emeaTableBody'); emeaBody.innerHTML = '';
+    const emeaFooter = document.getElementById('emeaTotalFooter'); emeaFooter.innerHTML = '';
+    const amerBody = document.getElementById('amerTableBody'); amerBody.innerHTML = '';
+    const amerFooter = document.getElementById('amerTotalFooter'); amerFooter.innerHTML = '';
+    const aiList = document.getElementById('greenAiInsights'); aiList.innerHTML = '';
+    const monthlyBody = document.getElementById('monthlyEmissionBody'); monthlyBody.innerHTML = '';
+    const modeBody = document.getElementById('modeEmissionBody'); modeBody.innerHTML = '';
+    const scoreBody = document.getElementById('transporterScoreBody'); scoreBody.innerHTML = '';
+
+    periodCards.forEach(c => {
+        let calc = calculateCardCO2(c);
+
+        if (calc.excluded) {
+            cat9Count++;
+            cat9MassTon += calc.weightTon;
+            cat9EstCO2Kg += calc.cat9EstKg;
+            return;
+        }
+
+        cat4EligibleCount++;
+        if (calc.usedNetFallback) netFallbackCount++;
+
+        if (calc.weightTon > 0 && calc.isoTotalKm > 0) {
+            cat4CompleteCount++;
+            let shipmentCO2 = calc.co2Kg;
+            let shipmentTonKm = calc.weightTon * calc.isoTotalKm;
+            let reg = classifyAuditRegion(c.country, c.countryName);
+
+            regionEmission[reg] += shipmentCO2;
+            if (reg === 'AMER' && calc.dA > 0) amerAirUsed = true;
+
+            let firmName = c.company || (isEn ? 'Unspecified' : 'Belirsiz Firma');
+            if (reg === 'EMEA') emeaFirms[firmName] = (emeaFirms[firmName] || 0) + shipmentCO2;
+            else amerApacFirms[firmName] = (amerApacFirms[firmName] || 0) + shipmentCO2;
+
+            let refDate = c.dateLoad || c.dateInvoice || "";
+            let mKey = refDate.length >= 7 ? refDate.substring(0, 7) : (isEn ? 'Undated' : 'Tarihsiz');
+            if (!monthlyEmission[mKey]) monthlyEmission[mKey] = { EMEA: 0, AMER: 0, APAC: 0 };
+            monthlyEmission[mKey][reg] += shipmentCO2;
+
+            totalCO2 += shipmentCO2;
+            totalTTW += calc.ttwKg;
+            totalWTT += calc.wttKg;
+            totalHOC += calc.hubKg;
+            totalTonKm += shipmentTonKm;
+            totalCoveredKm += calc.isoTotalKm;
+
+            if (calc.dS > 0) {
+                let sm = subModeStats[calc.seaSubKey];
+                sm.count++; sm.dist += calc.dS;
+                sm.ttw += (calc.dS * calc.weightTon * calc.seaFac.ttw);
+                sm.wtt += (calc.dS * calc.weightTon * calc.seaFac.wtt);
+                sm.co2 += calc.eSeaKg;
+                chartGroups.Sea += calc.eSeaKg;
+            }
+            if (calc.dR > 0) {
+                let rm = subModeStats[calc.roadSubKey];
+                rm.count++; rm.dist += calc.dR;
+                rm.ttw += (calc.dR * calc.weightTon * calc.roadFac.ttw);
+                rm.wtt += (calc.dR * calc.weightTon * calc.roadFac.wtt);
+                rm.co2 += calc.eRoadKg;
+                chartGroups.Road += calc.eRoadKg;
+            }
+            if (calc.dA_iso > 0) {
+                let am = subModeStats[calc.airSubKey];
+                am.count++; am.dist += calc.dA_iso;
+                am.ttw += (calc.dA_iso * calc.weightTon * calc.airFac.ttw);
+                am.wtt += (calc.dA_iso * calc.weightTon * calc.airFac.wtt);
+                am.co2 += calc.eAirKg;
+                chartGroups.Air += calc.eAirKg;
+            }
+            if (calc.hubCount > 0) {
+                let hm = subModeStats.HUB_TERMINAL;
+                hm.count += calc.hubCount;
+                hm.dist += (calc.weightTon * calc.hubCount); // Elleçlenen ton-hub
+                hm.ttw += (calc.hubCount * calc.weightTon * AUDIT_GLEC_FACTORS.HUB_TERMINAL.ttw);
+                hm.wtt += (calc.hubCount * calc.weightTon * AUDIT_GLEC_FACTORS.HUB_TERMINAL.wtt);
+                hm.co2 += calc.hubKg;
+                chartGroups.Hub += calc.hubKg;
+            }
+
+            let transName = (c.forwarder && c.forwarder.trim() !== '') ? c.forwarder : (isEn ? 'Unspecified Carrier' : 'Tanımsız Nakliyeci');
+            if (!transporterStats[transName]) transporterStats[transName] = { co2: 0, tonKm: 0, modes: new Set() };
+            transporterStats[transName].co2 += shipmentCO2;
+            transporterStats[transName].tonKm += shipmentTonKm;
+            if (calc.dS > 0) transporterStats[transName].modes.add('Deniz');
+            if (calc.dR > 0) transporterStats[transName].modes.add('Kara');
+            if (calc.dA > 0) transporterStats[transName].modes.add('Hava');
+
+            let distDetail = [];
+            let facDetail = [];
+            if (calc.dS > 0) {
+                distDetail.push(`🚢 ${calc.dS.toLocaleString('tr-TR')}`);
+                facDetail.push(`${isEn ? calc.seaFac.labelEn : calc.seaFac.labelTr} (${(calc.seaFac.wtw*1000).toFixed(1)}g)`);
+            }
+            if (calc.dR > 0) {
+                distDetail.push(`🚛 ${calc.dR.toLocaleString('tr-TR')}`);
+                facDetail.push(`${isEn ? calc.roadFac.labelEn : calc.roadFac.labelTr} (${(calc.roadFac.wtw*1000).toFixed(0)}g)`);
+            }
+            if (calc.dA > 0) {
+                distDetail.push(`✈️ ${calc.dA_iso.toLocaleString('tr-TR')}*`);
+                facDetail.push(`${isEn ? calc.airFac.labelEn : calc.airFac.labelTr} (${(calc.airFac.wtw*1000).toFixed(0)}g)`);
+            }
+
+            let flagImg = getFlagHtml(c.country, c.countryName);
+            let invStr = c.invoice ? `<div style="font-size:9.5px; color:#64748b; font-weight:600;">📄 ${c.invoice}</div>` : '';
+            tbody.innerHTML += `
+                <tr>
+                    <td><div>${refDate || '-'}</div>${invStr}</td>
+                    <td style="font-weight:700;">${firmName}</td>
+                    <td>${flagImg}${c.countryName || c.country || '-'} ${c.city ? '/ ' + c.city : ''} <span style="font-size:9px; background:#e2e8f0; padding:1px 5px; border-radius:3px; font-weight:700;">${reg}</span></td>
+                    <td style="text-align:center;"><span class="incoterm-pill">${calc.cleanInco}</span></td>
+                    <td style="font-size:10px;">${facDetail.join(' + ')}</td>
+                    <td class="text-right" style="font-size:10px; color:#475569;">${distDetail.join(' + ')}</td>
+                    <td class="text-right">${calc.weightKg.toLocaleString('tr-TR')}${calc.usedNetFallback ? '*' : ''}</td>
+                    <td class="text-right" style="font-weight:800; color:#047857;">${shipmentCO2.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+                </tr>`;
+        }
+    });
+
+    // Veri Kalitesi ve Kapsam 3 Kategori 9 Kartlarını Güncelle
+    let completenessPct = cat4EligibleCount > 0 ? Math.round((cat4CompleteCount / cat4EligibleCount) * 100) : 100;
+    let dqPill = document.getElementById('auditDataQualityPill');
+    if (dqPill) {
+        dqPill.innerText = isEn
+            ? `Data Completeness: ${completenessPct}% (${cat4CompleteCount}/${cat4EligibleCount} Cat.4) | Tier: Primary Mass + GLEC v3.2 Default`
+            : `Veri Tamlığı: %${completenessPct} (${cat4CompleteCount}/${cat4EligibleCount} Kat.4) | Seviye: Birincil Tartım + GLEC v3.2 Default`;
+    }
+
+    document.getElementById('valAuditCat9').innerText = (cat9EstCO2Kg / 1000).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + " t";
+    document.getElementById('subAuditCat9').innerText = isEn
+        ? `${cat9Count} buyer-paid shipments (${cat9MassTon.toFixed(1)} t mass · EXW/FCA/FOB)`
+        : `${cat9Count} alıcı ödemeli sefer (${cat9MassTon.toFixed(1)} Ton yük · EXW/FCA/FOB)`;
+
+    if (totalCO2 === 0) {
+        document.getElementById('totalCO2Value').innerText = "0,00";
+        document.getElementById('totalTonKmValue').innerText = "0";
+        document.getElementById('treesToPlant').innerText = "0";
+        document.getElementById('totalGreenKmValue').innerText = "0";
+        document.getElementById('valAuditTTW').innerText = "0,00 t";
+        document.getElementById('valAuditWTT').innerText = "0,00 t";
+        document.getElementById('valAuditHOC').innerText = "0,00 t";
+        document.getElementById('carbonIntensity').innerText = "0";
+        document.getElementById('emeaEmission').innerText = "0.00 t";
+        document.getElementById('amerEmission').innerText = "0.00 t";
+        let emptyMsg = isEn
+            ? "No Scope 3 Category 4 shipments with Mass (KG) and Distance (Km) found in this period."
+            : "Seçili dönemde Kapsam 3 Kategori 4 (satıcı kontratlı) Ağırlık ve Km verisi tam olan sevkiyat bulunamadı.";
+        document.getElementById('emeaAnalysis').innerHTML = emptyMsg;
+        document.getElementById('amerAnalysis').innerHTML = emptyMsg;
+        aiList.innerHTML = `<div style="color:#64748b; font-style:italic; font-size:11px;">${emptyMsg}</div>`;
+        if (chartInstanceCO2) { chartInstanceCO2.destroy(); chartInstanceCO2 = null; }
+        return;
+    }
+
+    const totalLabel = isEn ? 'TOTAL (SCOPE 3 CAT. 4 WTW):' : 'TOPLAM (KAPSAM 3 KAT. 4 WTW):';
+    footer.innerHTML = `<tr><td colspan="7" class="text-right">${totalLabel}</td><td class="text-right">${totalCO2.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2})} kgCO2e</td></tr>`;
+
+    // TTW + WTT + HOC Kartları
+    let ttwShare = ((totalTTW / totalCO2) * 100).toFixed(1);
+    let wttShare = ((totalWTT / totalCO2) * 100).toFixed(1);
+    let hocShare = ((totalHOC / totalCO2) * 100).toFixed(1);
+    document.getElementById('valAuditTTW').innerText = `${(totalTTW/1000).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2})} t (%${ttwShare})`;
+    document.getElementById('valAuditWTT').innerText = `${(totalWTT/1000).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2})} t (%${wttShare})`;
+    document.getElementById('valAuditHOC').innerText = `${(totalHOC/1000).toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2})} t (%${hocShare})`;
+
+    // Müşteri Bazlı EMEA ve AMER/APAC Tabloları
+    Object.keys(emeaFirms).sort().forEach(f => {
+        emeaBody.innerHTML += `<tr><td>${f}</td><td class="text-right" style="font-weight:700;">${emeaFirms[f].toLocaleString('tr-TR', {minimumFractionDigits:1, maximumFractionDigits:1})}</td></tr>`;
+    });
+    emeaFooter.innerHTML = `<tr><td class="text-right">EMEA:</td><td class="text-right">${regionEmission.EMEA.toLocaleString('tr-TR', {maximumFractionDigits:1})} kg</td></tr>`;
+
+    Object.keys(amerApacFirms).sort().forEach(f => {
+        amerBody.innerHTML += `<tr><td>${f}</td><td class="text-right" style="font-weight:700;">${amerApacFirms[f].toLocaleString('tr-TR', {minimumFractionDigits:1, maximumFractionDigits:1})}</td></tr>`;
+    });
+    amerFooter.innerHTML = `<tr><td class="text-right">AMER + APAC:</td><td class="text-right">${(regionEmission.AMER + regionEmission.APAC).toLocaleString('tr-TR', {maximumFractionDigits:1})} kg</td></tr>`;
+
+    // Aylık Bölgesel Tablo (EMEA / AMER / APAC)
+    Object.keys(monthlyEmission).sort().forEach(m => {
+        let d = monthlyEmission[m];
+        let t = d.EMEA + d.AMER + d.APAC;
+        monthlyBody.innerHTML += `
+            <tr>
+                <td style="font-weight:700;">${m}</td>
+                <td class="text-right" style="color:#1d4ed8;">${(d.EMEA/1000).toFixed(2)}</td>
+                <td class="text-right" style="color:#c2410c;">${(d.AMER/1000).toFixed(2)}</td>
+                <td class="text-right" style="color:#0f766e;">${(d.APAC/1000).toFixed(2)}</td>
+                <td class="text-right" style="font-weight:800;">${(t/1000).toFixed(2)}</td>
+            </tr>`;
+    });
+
+    // Alt-Mod & Katsayı Kırılım Tablosu
+    Object.keys(subModeStats).forEach(k => {
+        let d = subModeStats[k];
+        if (d.count > 0) {
+            let meta = AUDIT_GLEC_FACTORS[k];
+            let mLabel = isEn ? meta.labelEn : meta.labelTr;
+            let share = (d.co2 / totalCO2) * 100;
+            let unitStr = d.isHub
+                ? `${Math.round(d.dist).toLocaleString('tr-TR')} ${isEn ? 't-hub' : 'Ton-Hub'}`
+                : `${Math.round(d.dist).toLocaleString('tr-TR')} Km`;
+            modeBody.innerHTML += `
+                <tr>
+                    <td style="font-weight:700;">${mLabel}</td>
+                    <td class="text-right" style="font-family:monospace; color:#475569;">${d.fac}</td>
+                    <td class="text-right">${d.count}</td>
+                    <td class="text-right">${unitStr}</td>
+                    <td class="text-right">${(d.ttw/1000).toFixed(2)}</td>
+                    <td class="text-right">${(d.wtt/1000).toFixed(2)}</td>
+                    <td class="text-right" style="font-weight:800; color:#047857;">${(d.co2/1000).toFixed(2)}</td>
+                    <td class="text-right">%${share.toFixed(1)}</td>
+                </tr>`;
+        }
+    });
+
+    let totalTonCO2 = totalCO2 / 1000;
+    let treesEquiv = Math.ceil(totalCO2 / 22);
+    let intensity = totalTonKm > 0 ? ((totalCO2 * 1000) / totalTonKm).toFixed(1) : "0";
+
+    document.getElementById('totalCO2Value').innerText = totalTonCO2.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('totalTonKmValue').innerText = Math.round(totalTonKm).toLocaleString('tr-TR');
+    document.getElementById('treesToPlant').innerText = treesEquiv.toLocaleString('tr-TR');
+    document.getElementById('totalGreenKmValue').innerText = Math.round(totalCoveredKm).toLocaleString('tr-TR');
+    document.getElementById('carbonIntensity').innerText = intensity;
+
+    // EMEA ve AMER/APAC Kart Analizleri
+    let emeaT = regionEmission.EMEA / 1000;
+    let amerT = regionEmission.AMER / 1000;
+    let apacT = regionEmission.APAC / 1000;
+    document.getElementById('emeaEmission').innerText = emeaT.toFixed(2) + " t";
+    document.getElementById('amerEmission').innerText = apacT > 0
+        ? `${amerT.toFixed(2)} t (AMER) + ${apacT.toFixed(2)} t (APAC)`
+        : `${amerT.toFixed(2)} t`;
+
+    let roroShareInEmea = emeaT > 0 ? ((subModeStats.SEA_RORO.co2 / 1000) / emeaT) * 100 : 0;
+    document.getElementById('emeaAnalysis').innerHTML = emeaT === 0
+        ? (isEn ? "No EMEA Scope 3 Cat. 4 shipments." : "Bu dönemde EMEA Kapsam 3 Kat. 4 sevkiyatı yok.")
+        : (isEn
+            ? `<b>EU Corridor Audit:</b> Ro-Ro/Ferry legs calculated at <b>60.2 g/tkm WTW</b> (separate from deep-sea container vessels). Subject to 50% EU ETS Maritime scope on TR–EU port calls.`
+            : `<b>AB Koridoru Denetim Notu:</b> Ro-Ro/Feribot bacakları konteyner gemisinden ayrılarak gerçekçi <b>60,2 g/tkm WTW</b> katsayısıyla hesaplanmıştır (TR–AB uğraklarında %50 EU ETS Maritime kapsamı).`);
+
+    document.getElementById('amerAnalysis').innerHTML = (amerT + apacT) === 0
+        ? (isEn ? "No overseas AMER/APAC shipments." : "Bu dönemde denizaşırı AMER/APAC sevkiyatı yok.")
+        : (!amerAirUsed
+            ? (isEn ? `✅ <b>EPA SmartWay Benchmark:</b> 100% ocean-container main haul (16.1 g/tkm WTW) + destination drayage. Zero transatlantic air cargo.` : `✅ <b>EPA SmartWay Kıyaslaması:</b> Ana taşımanın tamamı konteyner gemisiyle (16,1 g/tkm WTW) yapılmış, liman sonrası karayolu ayrıştırılmıştır. Hava kargo kullanımı sıfırdır.`)
+            : (isEn ? `⚠️ <b>Air Freight Alert:</b> Air legs detected on overseas routes (GCD+95 km uplift applied).` : `⚠️ <b>Hava Kargo Uyarısı:</b> Denizaşırı hatta hava kargo kullanımı mevcuttur (ISO 14083 GCD+95 km düzeltmesi uygulandı).`));
+
+    // Nakliyeci Karbon Karnesi
+    Object.keys(transporterStats).sort().forEach(t => {
+        let d = transporterStats[t];
+        let scoreInt = d.tonKm > 0 ? ((d.co2 * 1000) / d.tonKm) : 0;
+        let grade = scoreInt <= 25 ? '<span class="score-a">A+ (Low-Carbon)</span>' : (scoreInt <= 85 ? '<span class="score-b">B (Standard)</span>' : '<span class="score-c">C (High-Intensity)</span>');
+        let modeIcons = Array.from(d.modes).map(m => m === 'Deniz' ? '🚢' : (m === 'Kara' ? '🚛' : '✈️')).join(' ');
+        scoreBody.innerHTML += `
+            <tr>
+                <td style="font-weight:700;">${t}</td>
+                <td style="text-align:center; font-size:14px;">${modeIcons}</td>
+                <td class="text-right">${Math.round(d.tonKm).toLocaleString('tr-TR')}</td>
+                <td class="text-right" style="font-weight:700;">${d.co2.toLocaleString('tr-TR', {minimumFractionDigits:1, maximumFractionDigits:1})}</td>
+                <td style="text-align:center; font-weight:800; color:#2563eb;">${scoreInt.toFixed(1)}</td>
+                <td style="text-align:center;">${grade}</td>
+            </tr>`;
+    });
+
+    // Grafik (Deniz + Kara + Hava + Hub)
+    const ctx = document.getElementById('co2ModeChart').getContext('2d');
+    if (chartInstanceCO2) chartInstanceCO2.destroy();
+    chartInstanceCO2 = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: isEn ? ['Sea (Container+RoRo)', 'Road (HGV+LCV)', 'Air (GCD+95km)', 'Port/Hub (HOC)'] : ['Deniz (Konteyner+RoRo)', 'Kara (Tır+Minivan)', 'Hava (GCD+95km)', 'Liman/Hub (HOC)'],
+            datasets: [{
+                data: [
+                    Number((chartGroups.Sea/1000).toFixed(3)),
+                    Number((chartGroups.Road/1000).toFixed(3)),
+                    Number((chartGroups.Air/1000).toFixed(3)),
+                    Number((chartGroups.Hub/1000).toFixed(3))
+                ],
+                backgroundColor: ['#3b82f6', '#f97316', '#ef4444', '#8b5cf6']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Denetim Bulguları & Veri Tamlık Uyarıları (AI Advisor Kutusu)
+    let missingCat4 = cat4EligibleCount - cat4CompleteCount;
+    if (missingCat4 > 0) {
+        aiList.innerHTML += `<div style="padding:8px 10px; background:#fef2f2; border-left:4px solid #ef4444; border-radius:4px; font-size:11px; margin-bottom:8px;">
+            <b>⚠️ ${isEn ? 'Audit Data Gap' : 'Denetim Veri Eksikliği Uyarısı'}:</b>
+            ${isEn ? `<b>${missingCat4}</b> Scope 3 Cat. 4 shipment(s) are missing Distance (Km) or Mass (KG) and are excluded from totals.` : `Kapsam 3 Kat. 4 sınırındaki <b>${missingCat4} adet</b> sevkiyatta Km veya KG verisi eksik olduğu için hesaba katılamadı. Tam denetim uyumu için eksikleri tamamlayın.`}
+        </div>`;
+    } else {
+        aiList.innerHTML += `<div style="padding:8px 10px; background:#ecfdf5; border-left:4px solid #10b981; border-radius:4px; font-size:11px; margin-bottom:8px;">
+            <b>✅ ${isEn ? '100% Inventory Completeness' : '%100 Envanter Tamlığı'}:</b>
+            ${isEn ? `All ${cat4CompleteCount} Category 4 shipments have complete mass and route distance records.` : `Dönem içindeki tüm Kategori 4 sevkiyatlarının (${cat4CompleteCount} adet) tartım ve mesafe verisi eksiksizdir.`}
+        </div>`;
+    }
+
+    if (subModeStats.ROAD_LCV_VAN.count > 0) {
+        aiList.innerHTML += `<div style="padding:8px 10px; background:#fff7ed; border-left:4px solid #f97316; border-radius:4px; font-size:11px; margin-bottom:8px;">
+            <b>🚐 ${isEn ? 'Express Van (LCV) Impact' : 'Ekspres Minivan Etkisi'}:</b>
+            ${isEn ? `${subModeStats.ROAD_LCV_VAN.count} express van shipment(s) accounted at 465 g/tkm WTW. Consolidating into HGV reduces unit intensity by ~78%.` : `${subModeStats.ROAD_LCV_VAN.count} adet Minivan sevkiyatı 465 g/tkm WTW katsayısıyla ayrıştırıldı. Planlı Tır yüklemesine geçiş birim emisyonu ~%78 azaltır.`}
+        </div>`;
+    }
+
+    aiList.innerHTML += `<div style="padding:8px 10px; background:#eff6ff; border-left:4px solid #3b82f6; border-radius:4px; font-size:11px;">
+        <b>📋 ${isEn ? 'Upgrade Path to Primary Data (Tier 3)' : 'Birincil Veriye (Primary Tier) Geçiş Önerisi'}:</b>
+        ${isEn ? `Current inventory uses ISO 14083 Default WTW intensity factors. Requesting annual vessel-specific AER/fuel burn certificates from top carriers upgrades assurance readiness.` : `Mevcut rapor ISO 14083 Default (Varsayılan) WTW katsayılarıyla üretilmiştir. En yüksek hacimli nakliyecilerden yakıt tüketim / IMO gemi sertifikası talep edilerek İkincil/Birincil veri katmanına geçilebilir.`}
+    </div>`;
+};
+// ============================================================================
+// MODAL PENCERE SEKME KORUMASI & ETİKETLERDE TAM OTOMATİK KAYIT YAMASI
+// ============================================================================
+function triggerSmartAutoSave() {
+    if (_isInitialLoading) return;
+    setCloudIndicator('saving', 'Değişiklik algılandı...');
+    clearTimeout(_autoSaveTimer);
+    _autoSaveTimer = setTimeout(() => {
+        window.saveData(true);
+    }, 2500);
+}
+
+// Metin kutularına yazılırken de (input) otomatik kaydı tetikle (ESC ile çıkılsa bile kaybolmasın)
+document.addEventListener('input', function(e) {
+    if (e.target.closest('.shipment-wrapper')) triggerSmartAutoSave();
+});
+
+// Komple (FTL) / Parsiyel (LTL) seçildiğinde ISO 14083 CO2 hesabını anında yenile ve kaydet
+selectSubOpt = function(el, val) {
+    el.parentNode.querySelectorAll('.sub-opt').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    updateRowSummary(el);
+    triggerSmartAutoSave();
+};
+
+// Durum, performans etiketleri ve Oto-Hesapla butonunda otomatik kaydı tetikle
+const _patchOrigToggleTag = toggleTag;
+toggleTag = function(el) {
+    _patchOrigToggleTag(el);
+    triggerSmartAutoSave();
+};
+
+const _patchOrigToggleScore = toggleScoreTag;
+toggleScoreTag = function(el) {
+    _patchOrigToggleScore(el);
+    triggerSmartAutoSave();
+};
+
+const _patchOrigAutoRoute = autoCalculateCardRoute;
+autoCalculateCardRoute = function(el, forceOverwrite = false) {
+    _patchOrigAutoRoute(el, forceOverwrite);
+    if (forceOverwrite) triggerSmartAutoSave();
+};
+
+// Açık olan modal pencerenin sekme değişimi yüzünden aniden kaybolmasını engelle
+const _patchOrigFilterCards = filterCards;
+filterCards = function() {
+    _patchOrigFilterCards();
+    document.querySelectorAll('.shipment-wrapper.open').forEach(w => {
+        w.style.display = 'block';
+    });
+};
+
+// Modal kapandığında filtreyi yeniden çalıştır (Teslim Edildi işaretlenen kayıt kapandığı an kendi sekmesine geçsin)
+const _patchOrigCloseModal = closeOpenShipmentModal;
+closeOpenShipmentModal = function() {
+    _patchOrigCloseModal();
+    filterCards();
+};
     </script>
 </body>
 </html>
