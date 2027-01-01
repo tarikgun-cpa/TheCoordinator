@@ -22,6 +22,21 @@
         let mapInstance = null;
         let markerGroup = null;
 
+        // Taşıma moduna göre sabit araç görseli ve kurumsal renk tanımı (Karton kutu kaldırıldı)
+        window.getVehicleVisual = function(mode) {
+            let m = (mode || 'Tır').toString().trim().toLocaleLowerCase('tr-TR');
+            if (m.includes('gemi') || m.includes('deniz')) {
+                return { key: 'Gemi', emoji: '🚢', color: '#0284c7', label: 'Gemi (Denizyolu)' };
+            }
+            if (m.includes('uçak') || m.includes('ucak') || m.includes('hava')) {
+                return { key: 'Uçak', emoji: '✈️', color: '#db2777', label: 'Uçak (Havayolu)' };
+            }
+            if (m.includes('minivan') || m.includes('minibüs') || m.includes('minibus')) {
+                return { key: 'Minivan', emoji: '🚐', color: '#7c3aed', label: 'Minibüs (Minivan)' };
+            }
+            return { key: 'Tır', emoji: '🚛', color: '#ea580c', label: 'Tır (Karayolu)' };
+        };
+
         async function openLiveMap() {
             document.getElementById('liveMapModal').style.display = 'block';
             setTimeout(() => document.getElementById('liveMapModal').classList.add('show'), 10);
@@ -46,6 +61,22 @@
                     "🏔️ Detaylı Topografik Harita": esriTopo,
                     "🛰️ Uydu Görünümü": esriSat
                 }).addTo(mapInstance);
+
+                // Sol alt köşe araç tipi göstergesi (Lejant)
+                const legend = L.control({ position: 'bottomleft' });
+                legend.onAdd = function() {
+                    const div = L.DomUtil.create('div');
+                    div.style.cssText = 'background:rgba(255,255,255,0.95); padding:7px 12px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.18); font-family:Inter,sans-serif; font-size:11px; font-weight:700; color:#1e293b; display:flex; gap:12px; flex-wrap:wrap; border:1px solid #cbd5e1;';
+                    div.innerHTML = `
+                        <span style="display:flex;align-items:center;gap:5px;"><span style="background:#ea580c;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>🚛 Tır</span>
+                        <span style="display:flex;align-items:center;gap:5px;"><span style="background:#7c3aed;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>🚐 Minibüs (Minivan)</span>
+                        <span style="display:flex;align-items:center;gap:5px;"><span style="background:#0284c7;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>🚢 Gemi</span>
+                        <span style="display:flex;align-items:center;gap:5px;"><span style="background:#db2777;width:10px;height:10px;border-radius:50%;display:inline-block;"></span>✈️ Uçak</span>
+                    `;
+                    return div;
+                };
+                legend.addTo(mapInstance);
+
                 markerGroup = L.featureGroup().addTo(mapInstance);
             } else {
                 setTimeout(() => mapInstance.invalidateSize(), 200);
@@ -64,17 +95,22 @@
                 return showToast("Haritada gösterilecek yolda olan sevkiyat yok.", "info");
             }
 
+            // Konumları şehir bazında topla, içinde araç tiplerini (Tır / Minivan / Gemi / Uçak) ayrı tut
             let locationGroups = {};
             for(let c of activeCards) {
                 let rawLoc = (c.location || "").trim().toLocaleUpperCase('tr-TR');
                 let nonGeoWords = ["DEPODA", "ANTREPODA", "GEMİDE", "GEMIDE", "YOLDA", "GÜMRÜKTE", "BEKLİYOR", "-"];
                 let locString = (rawLoc && !nonGeoWords.includes(rawLoc)) ? rawLoc : "KÖRFEZ, KOCAELİ, TÜRKİYE";
                 let key = locString.toLowerCase().trim();
+                let vInfo = window.getVehicleVisual(c.mode);
                 
                 if(!locationGroups[key]) {
-                    locationGroups[key] = { locString: locString, cards: [] };
+                    locationGroups[key] = { locString: locString, byMode: {} };
                 }
-                locationGroups[key].cards.push(c);
+                if(!locationGroups[key].byMode[vInfo.key]) {
+                    locationGroups[key].byMode[vInfo.key] = { visual: vInfo, cards: [] };
+                }
+                locationGroups[key].byMode[vInfo.key].cards.push(c);
             }
 
             let geoCache = JSON.parse(localStorage.getItem('coord_geocache')) || {};
@@ -98,46 +134,53 @@
                 }
 
                 if(latlng) {
-                    let isMulti = group.cards.length > 1;
-                    let firstCard = group.cards[0];
+                    let modeKeys = Object.keys(group.byMode);
+                    modeKeys.forEach((mKey, idx) => {
+                        let mGroup = group.byMode[mKey];
+                        let vis = mGroup.visual;
+                        let count = mGroup.cards.length;
 
-                    let iconColor = isMulti ? '#1e293b' : (firstCard.mode === 'Gemi' ? '#0ea5e9' : (firstCard.mode === 'Uçak' ? '#db2777' : (firstCard.mode === 'Minivan' ? '#8b5cf6' : '#f59e0b')));
-                    let emoji = isMulti ? '📦' : (firstCard.mode === 'Gemi' ? '🚢' : (firstCard.mode === 'Uçak' ? '✈️' : (firstCard.mode === 'Minivan' ? '🚐' : '🚛')));
-                    
-                    let badgeHtml = isMulti ? `<div style="position:absolute; top:-6px; right:-6px; background:var(--danger); color:white; border-radius:50%; width:18px; height:18px; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:bold; border:2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">${group.cards.length}</div>` : '';
+                        // Aynı şehirde birden fazla farklı araç tipi varsa (örn. hem Tır hem Minivan) üst üste binmemesi için yan yana hizala
+                        let shiftPx = (idx - (modeKeys.length - 1) / 2) * 36;
 
-                    let customIcon = L.divIcon({
-                        className: 'custom-map-marker',
-                        html: `<div style="position:relative; background:${iconColor}; width:28px; height:28px; border-radius:50%; border:3px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; font-size:14px;">${emoji}${badgeHtml}</div>`,
-                        iconSize: [28, 28],
-                        iconAnchor: [14, 14]
+                        let badgeHtml = count > 1
+                            ? `<div style="position:absolute; top:-6px; right:-6px; background:#ef4444; color:white; border-radius:50%; width:19px; height:19px; font-size:10.5px; display:flex; align-items:center; justify-content:center; font-weight:800; border:2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.35);">${count}</div>`
+                            : '';
+
+                        let customIcon = L.divIcon({
+                            className: 'custom-map-marker',
+                            html: `<div title="${locString} — ${count} ${vis.label}" style="position:relative; background:${vis.color}; width:34px; height:34px; border-radius:50%; border:3px solid white; box-shadow: 0 4px 8px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; font-size:17px; line-height:1;">${vis.emoji}${badgeHtml}</div>`,
+                            iconSize: [34, 34],
+                            iconAnchor: [17 - shiftPx, 17],
+                            popupAnchor: [shiftPx, -18]
+                        });
+
+                        let marker = L.marker([latlng.lat, latlng.lon], {icon: customIcon});
+                        
+                        let popupHtml = `<div style="font-family:Inter, sans-serif; font-size:12px; min-width:215px; max-height:230px; overflow-y:auto; padding-right:5px;">`;
+                        popupHtml += `<h4 style="margin:0 0 8px 0; color:#1e293b; border-bottom:2px solid #e2e8f0; padding-bottom:6px; position:sticky; top:0; background:white; z-index:10;">📍 ${locString}<br><span style="font-size:10.5px; color:${vis.color};">${vis.emoji} ${vis.label} (${count} Sevkiyat)</span></h4>`;
+                        
+                        for(let c of mGroup.cards) {
+                            popupHtml += `
+                                <div style="margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed #cbd5e1;">
+                                    <strong style="color:var(--primary); font-size:12.5px;">🏢 ${c.company}</strong><br>
+                                    <span style="color:#64748b; font-size:10px;">📄 ${c.invoice || "Fatura Yok"}</span><br>
+                                    ${vis.emoji} <b>Nakliye:</b> ${c.forwarder || "Belirsiz"} (${c.mode})<br>
+                                    ⏱️ <b>ETA:</b> ${c.dateEta ? new Date(c.dateEta).toLocaleDateString('tr-TR') : "-"}
+                                </div>
+                            `;
+                        }
+                        popupHtml += `</div>`;
+                        
+                        marker.bindPopup(popupHtml);
+                        markerGroup.addLayer(marker);
                     });
-
-                    let marker = L.marker([latlng.lat, latlng.lon], {icon: customIcon});
-                    
-                    let popupHtml = `<div style="font-family:Inter, sans-serif; font-size:12px; min-width:200px; max-height:220px; overflow-y:auto; padding-right:5px;">`;
-                    popupHtml += `<h4 style="margin:0 0 8px 0; color:#1e293b; border-bottom:2px solid #e2e8f0; padding-bottom:5px; position:sticky; top:0; background:white; z-index:10;">📍 ${locString}</h4>`;
-                    
-                    for(let c of group.cards) {
-                        popupHtml += `
-                            <div style="margin-bottom:8px; padding-bottom:8px; border-bottom:1px dashed #cbd5e1;">
-                                <strong style="color:var(--primary); font-size:13px;">🏢 ${c.company}</strong><br>
-                                <span style="color:#64748b; font-size:10px;">📄 ${c.invoice || "Fatura Yok"}</span><br>
-                                🚚 <b>Nakliye:</b> ${c.forwarder || "Belirsiz"} (${c.mode})<br>
-                                ⏱️ <b>ETA:</b> ${c.dateEta ? new Date(c.dateEta).toLocaleDateString('tr-TR') : "-"}
-                            </div>
-                        `;
-                    }
-                    popupHtml += `</div>`;
-                    
-                    marker.bindPopup(popupHtml);
-                    markerGroup.addLayer(marker);
                 }
             }
 
             document.getElementById('mapLoadingInfo').style.display = 'none';
             if(markerGroup.getLayers().length > 0) {
-                mapInstance.fitBounds(markerGroup.getBounds(), {padding: [50, 50]});
+                mapInstance.fitBounds(markerGroup.getBounds(), {padding: [55, 55], maxZoom: 7});
             }
         }
     </script>
@@ -2750,7 +2793,8 @@ body {
             w.querySelector('.sum-location').innerText = cData.location ? cData.location : "📍 KÖRFEZ, KOCAELİ";
             w.querySelector('.sum-invoice').innerText = cData.invoice || "-";
             w.querySelector('.sum-forwarder').innerText = cData.forwarder || "-";
-            w.querySelector('.sum-mode').innerText = cData.mode;
+            let modeVis = typeof window.getVehicleVisual === 'function' ? window.getVehicleVisual(cData.mode) : { emoji: '🚛' };
+            w.querySelector('.sum-mode').innerText = `${modeVis.emoji} ${cData.mode}`;
             
             w.querySelector('.sum-load').innerText = cData.dateLoad ? new Date(cData.dateLoad).toLocaleDateString('tr-TR') : "-";
             w.querySelector('.sum-edt').innerText = cData.dateEdt ? new Date(cData.dateEdt).toLocaleDateString('tr-TR') : "-";
